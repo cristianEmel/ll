@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  front:
+    build: ./front
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ./front:/app
+      - /app/node_modules
+    networks:
+      - ollama-network
+    restart: unless-stopped
+
+  api:
+    build: .
+    ports:
+      - "8003:8000"
+    depends_on:
+      - ollama
+      - postgres
+    env_file:
+      - ./.env
+    volumes:
+      - ./app:/app/app
+    restart: unless-stopped
+    networks:
+      - ollama-network
+
+  ollama:
+    image: docker.io/ollama/ollama:latest
+    ports:
+      - "11437:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    gpus: all
+    runtime: nvidia
+    networks:
+      - ollama-network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=${DATABASE_NAME}
+      - POSTGRES_USER=${DATABASE_USER}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - ollama-network
+
+volumes:
+  ollama_data:
+  postgres_data:
+
+networks:
+  ollama-network:
+    driver: bridge

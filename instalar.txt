@@ -1,0 +1,24 @@
+docker compose up
+
+models.py quitar app.
+
+alembic upgrade head
+
+reversar models.py
+
+docker exec -it iris-llm-model-ollama-1 ollama pull embeddinggemma:latest
+(Modelo de llm)
+
+crear modelo en db
+
+crear templates los 8
+
+docker exec -it iris-llm-model-ollama-1 ollama pull snowflake-arctic-embed:137m-m-long-fp16
+
+crear collection
+
+crear agente
+
+crear chat
+
+crear conversaciones
